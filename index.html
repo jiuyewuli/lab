@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光的偏振的综合实验研究</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js">
+    </script>
+    <style>
+        :root {
+            --primary: #1e40af;
+            --secondary: #3b82f6;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-light: #475569;
+            --accent: #10b981;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background-color: #e0e7ff;
+            color: var(--primary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            background-color: #c7d2fe;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3);
+        }
+
+        .experiment-panel {
+            display: none;
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            animation: fadeIn 0.4s ease;
+            border: 1px solid var(--border);
+        }
+
+        .experiment-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1.5fr;
+            gap: 40px;
+            align-items: start;
+            margin-top: 20px;
+        }
+
+        .controls-section {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .control-group {
+            margin-bottom: 18px;
+        }
+
+        .control-group.advanced {
+            padding: 15px;
+            background: #fffbeb;
+            border: 1px dashed #f59e0b;
+            border-radius: 6px;
+        }
+
+        label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+
+        select,
+        input[type="number"],
+        button.action-btn {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        button.action-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        button.action-btn:hover {
+            background: var(--primary);
+        }
+
+        .quick-btn {
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            background-color: white;
+            color: var(--text-main);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            flex: 1;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .quick-btn:hover {
+            background-color: #f1f5f9;
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        .quick-btn.reset {
+            background-color: #fee2e2;
+            border-color: #f87171;
+            color: #b91c1c;
+        }
+
+        .quick-btn.reset:hover {
+            background-color: #fecaca;
+        }
+
+        .value-display {
+            font-family: monospace;
+            font-size: 14px;
+            color: var(--secondary);
+            background: #eff6ff;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .visual-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 25px;
+            min-height: 350px;
+            border: 1px solid var(--border);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        canvas {
+            background: white;
+            border-radius: 4px;
+        }
+
+        #polarizationCanvas,
+        #vectorCanvas {
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+        }
+
+        #interferenceChart {
+            min-height: 380px;
+        }
+
+        .status-text {
+            margin-top: 20px;
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--primary);
+            padding: 8px 16px;
+            background: #f1f5f9;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .meter {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 24px;
+            color: #3b82f6;
+            background: #1e293b;
+            padding: 10px 20px;
+            border-radius: 6px;
+            border: 2px inset #0f172a;
+            margin-top: 15px;
+            width: 180px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>光的偏振的综合实验研究</h1>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('exp1', this)">1. 不理想波片偏振态调制</button>
+            <button class="tab-btn" onclick="switchTab('exp2', this)">2. 旋光液浓度精密测量</button>
+            <button class="tab-btn" onclick="switchTab('exp3', this)">3. 双折射偏振干涉谱</button>
+        </div>
+
+        <div id="exp1" class="experiment-panel active">
+            <h2>实验一：波片对偏振光的作用（含非理想特性探究）</h2>
+            <p style="color: var(--text-light); font-size: 14px;">探究理想波片与非理想波片（存在二向色性和相位延迟误差）对出射光李萨如图形畸变的影响。</p>
+            <div class="layout-grid">
+                <div class="controls-section">
+                    <div class="control-group">
+                        <label>波片标称类型 <select id="waveplateType" onchange="updateExp1()" style="width: 60%; margin-left: 10px;">
+                            <option value="90">1/4 波片 (λ/4)</option>
+                            <option value="180">1/2 波片 (λ/2)</option>
+                        </select></label>
+                    </div>
+                    <div class="control-group">
+                        <label>入射偏振面与快轴夹角 (α) <span id="valPolAngle" class="value-display">45°</span></label>
+                        <input type="range" id="polAngle" min="0" max="180" value="45" oninput="updateExp1()">
+
+                        <div style="display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap;">
+                            <button class="quick-btn" onclick="setExp1State('linear')">线偏振</button>
+                            <button class="quick-btn" onclick="setExp1State('circular')">圆偏振</button>
+                            <button class="quick-btn" onclick="setExp1State('elliptical')">椭圆偏振</button>
+                            <button class="quick-btn reset" onclick="setExp1State('reset')">重置</button>
+                        </div>
+                    </div>
+
+                    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+
+                    <div class="control-group advanced">
+                        <div style="font-weight: bold; color: #b45309; margin-bottom: 10px; font-size: 13px;">🔬 非理想特性探究 (Non-ideal Parameters)</div>
+                        <label>快轴透过率 (T_f) <span id="valTf" class="value-display">1.00</span></label>
+                        <input type="range" id="transFast" min="0.5" max="1" step="0.01" value="1" oninput="updateExp1()">
+
+                        <label>慢轴透过率 (T_s) <span id="valTs" class="value-display">1.00</span></label>
+                        <input type="range" id="transSlow" min="0.5" max="1" step="0.01" value="1" oninput="updateExp1()">
+
+                        <label>相位延迟误差 (Δδ) <span id="valPhaseError" class="value-display">0°</span></label>
+                        <input type="range" id="phaseError" min="-15" max="15" step="1" value="0" oninput="updateExp1()">
+                    </div>
+                </div>
+                <div class="visual-area">
+                    <canvas id="polarizationCanvas" width="350" height="350"></canvas>
+                    <div id="polStatus" class="status-text">偏振态计算中...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="exp2" class="experiment-panel">
+            <h2>实验二：利用旋光现象精密测量蔗糖浓度</h2>
+            <p style="color: var(--text-light); font-size: 14px;">检偏器初始状态与入射偏振正交。设定溶液浓度后，出射偏振发生旋转。调节检偏器刻度盘，当其轴再次与出射偏振垂直（夹角为 90°）时达到消光，借此反推未知浓度。</p>
+            <div class="layout-grid">
+                <div class="controls-section">
+                    <div class="control-group" style="background: #f1f5f9; padding: 12px; border-radius: 6px; border-left: 4px solid var(--primary);">
+                        <label>未知溶液真实浓度 <span id="valTrueConc" class="value-display">15.0%</span></label>
+                        <input type="range" id="trueConc" min="5" max="40" step="0.1" value="15" oninput="updateExp2()">
+                    </div>
+
+                    <div class="control-group" style="margin-top: 25px;">
+                        <label>检偏器精密刻度盘 (°)<span id="valAnalyzer" class="value-display">0.00°</span></label>
+                        <input type="range" id="analyzerAngle" min="-30" max="60" step="0.1" value="0" oninput="updateExp2()">
+                    </div>
+                    <div class="control-group" style="margin-top: 25px;">
+                        <label>系统计算浓度预估 (g/100mL):</label>
+                        <input type="number" id="calcConc" placeholder="寻找到消光点后自动计算..." readonly style="background: #f8fafc; font-weight: bold; color: var(--accent);">
+                    </div>
+                </div>
+
+                <div class="visual-area" style="background: #ffffff; border-color: var(--border);">
+                    <canvas id="vectorCanvas" width="300" height="300"></canvas>
+
+                    <div style="display: flex; gap: 15px; margin-top: 15px; font-size: 13px; color: var(--text-light); font-weight: 600;">
+                        <span style="display: flex; align-items: center; gap: 6px;"><div style="width:12px;height:12px;border-radius:2px;background:#2563eb;"></div>入射偏振</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><div style="width:12px;height:12px;border-radius:2px;background:#16a34a;"></div>出射偏振</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><div style="width:12px;height:12px;border-radius:2px;background:#f59e0b;"></div>检偏器轴 (初始⊥)</span>
+                    </div>
+
+                    <p style="color: #94a3b8; margin-top: 20px; font-size: 14px; margin-bottom: 0;">检偏器轴与出射偏振夹角</p>
+                    <div class="meter" id="angleMeter">90.00°</div>
+
+                    <div id="matchStatus" class="status-text" style="background: transparent; margin-top: 10px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="exp3" class="experiment-panel">
+            <h2>实验三：双折射晶体偏振干涉谱</h2>
+            <p style="color: var(--text-light); font-size: 14px;">模拟白光经过偏振片-双折射晶体-检偏器系统的透射光谱。支持导出 CSV 数据进行学术绘图。</p>
+            <div class="layout-grid" style="grid-template-columns: 1fr 2.2fr;">
+                <div class="controls-section">
+                    <div class="control-group">
+                        <label>晶体厚度 d (mm) <span id="valThickness" class="value-display">1.50</span></label>
+                        <input type="range" id="thickness" min="0.5" max="3" step="0.01" value="1.50" oninput="updateExp3()">
+                    </div>
+                    <div class="control-group">
+                        <label>双折射率差 (Δn) <span id="valBire" class="value-display">0.0090</span></label>
+                        <input type="range" id="birefringence" min="0.005" max="0.015" step="0.0001" value="0.0090" oninput="updateExp3()">
+                    </div>
+                    <div class="control-group">
+                        <label>系统状态 <select id="polarizerState" onchange="updateExp3()" style="width: 50%;">
+                            <option value="parallel">起检平行 (||)</option>
+                            <option value="crossed">起检正交 (⊥)</option>
+                        </select></label>
+                    </div>
+                    <button class="action-btn" onclick="exportCSV()">📥 导出光谱数据 (.csv)</button>
+                </div>
+                <div class="visual-area">
+                    <canvas id="interferenceChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 标签页切换逻辑 ---
+        function switchTab(tabId, btnElement) {
+            // 停止实验一动画
+            if (animationId1) {
+                cancelAnimationFrame(animationId1);
+                animationId1 = null;
+            }
+
+            document.querySelectorAll('.experiment-panel').forEach(panel => panel.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+
+            // 如果切回实验一，重新开始动画
+            if (tabId === 'exp1') {
+                updateExp1();
+            }
+        }
+
+        // --- 实验一快捷操作键逻辑 ---
+        function setExp1State(state) {
+            const wp = document.getElementById('waveplateType');
+            const pol = document.getElementById('polAngle');
+            const tf = document.getElementById('transFast');
+            const ts = document.getElementById('transSlow');
+            const pe = document.getElementById('phaseError');
+
+            tf.value = 1;
+            ts.value = 1;
+            pe.value = 0;
+
+            if (state === 'linear') {
+                wp.value = "90";
+                pol.value = "0";
+            } else if (state === 'circular') {
+                wp.value = "90";
+                pol.value = "45";
+            } else if (state === 'elliptical') {
+                wp.value = "90";
+                pol.value = "30";
+            } else if (state === 'reset') {
+                wp.value = "90";
+                pol.value = "45";
+            }
+
+            updateExp1();
+        }
+
+        // --- 实验一：波片偏振态模拟 ---
+        const canvas1 = document.getElementById('polarizationCanvas');
+        const ctx1 = canvas1.getContext('2d');
+        let animationId1;
+
+        function updateExp1() {
+            // 如果已有动画则取消，防止多个循环
+            if (animationId1) {
+                cancelAnimationFrame(animationId1);
+                animationId1 = null;
+            }
+
+            const polAngle = parseFloat(document.getElementById('polAngle').value);
+            const delayDeg = parseFloat(document.getElementById('waveplateType').value);
+            const Tf = parseFloat(document.getElementById('transFast').value);
+            const Ts = parseFloat(document.getElementById('transSlow').value);
+            const phaseError = parseFloat(document.getElementById('phaseError').value);
+
+            document.getElementById('valPolAngle').innerText = polAngle + '°';
+            document.getElementById('valTf').innerText = Tf.toFixed(2);
+            document.getElementById('valTs').innerText = Ts.toFixed(2);
+            document.getElementById('valPhaseError').innerText = (phaseError > 0 ? '+' : '') + phaseError + '°';
+
+            let t = 0;
+            const cx = canvas1.width / 2;
+            const cy = canvas1.height / 2;
+            const scale = 120;
+
+            function draw() {
+                ctx1.clearRect(0, 0, canvas1.width, canvas1.height);
+
+                ctx1.beginPath();
+                ctx1.strokeStyle = '#e2e8f0';
+                ctx1.lineWidth = 1;
+                for (let i = 0; i < canvas1.width; i += 25) {
+                    ctx1.moveTo(i, 0);
+                    ctx1.lineTo(i, canvas1.height);
+                    ctx1.moveTo(0, i);
+                    ctx1.lineTo(canvas1.width, i);
+                }
+                ctx1.stroke();
+
+                ctx1.beginPath();
+                ctx1.strokeStyle = '#94a3b8';
+                ctx1.lineWidth = 2;
+                ctx1.moveTo(cx, 0);
+                ctx1.lineTo(cx, canvas1.height);
+                ctx1.moveTo(0, cy);
+                ctx1.lineTo(canvas1.width, cy);
+                ctx1.stroke();
+
+                const alpha = polAngle * Math.PI / 180;
+                const delta = (delayDeg + phaseError) * Math.PI / 180;
+
+                const Ax = Tf * Math.cos(alpha);
+                const Ay = Ts * Math.sin(alpha);
+
+                ctx1.beginPath();
+                ctx1.strokeStyle = '#2563eb';
+                ctx1.lineWidth = 2.5;
+                for (let i = 0; i <= 2 * Math.PI + 0.1; i += 0.05) {
+                    const ex = Ax * Math.cos(i);
+                    const ey = Ay * Math.cos(i - delta);
+                    const px = cx + ex * scale;
+                    const py = cy - ey * scale;
+                    if (i === 0) ctx1.moveTo(px, py);
+                    else ctx1.lineTo(px, py);
+                }
+                ctx1.stroke();
+
+                const current_ex = Ax * Math.cos(t);
+                const current_ey = Ay * Math.cos(t - delta);
+                const pX = cx + current_ex * scale;
+                const pY = cy - current_ey * scale;
+
+                ctx1.beginPath();
+                ctx1.strokeStyle = 'rgba(239, 68, 68, 0.5)';
+                ctx1.lineWidth = 2;
+                ctx1.setLineDash([5, 5]);
+                ctx1.moveTo(cx, cy);
+                ctx1.lineTo(pX, pY);
+                ctx1.stroke();
+                ctx1.setLineDash([]);
+
+                ctx1.beginPath();
+                ctx1.fillStyle = '#ef4444';
+                ctx1.arc(pX, pY, 6, 0, 2 * Math.PI);
+                ctx1.fill();
+
+                let stateText = "椭圆偏振光";
+                const deltaMod = Math.abs(delta % Math.PI);
+
+                if (deltaMod < 0.01 || deltaMod > Math.PI - 0.01 || Math.abs(Ax) < 0.01 || Math.abs(Ay) < 0.01) {
+                    stateText = "线偏振光";
+                } else if (Math.abs(deltaMod - Math.PI / 2) < 0.01 && Math.abs(Math.abs(Ax) - Math.abs(Ay)) < 0.01) {
+                    stateText = "圆偏振光";
+                } else if (Math.abs(deltaMod - Math.PI / 2) < 0.01 && Math.abs(Math.abs(Ax) - Math.abs(Ay)) >= 0.01) {
+                    stateText = "正椭圆偏振光";
+                }
+
+                if (Tf !== 1 || Ts !== 1 || phaseError !== 0) {
+                    stateText += " (非理想态畸变)";
+                }
+
+                document.getElementById('polStatus').innerText = stateText;
+
+                t += 0.04;
+                animationId1 = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // --- 实验二：偏振矢量图测量 ---
+        function updateExp2() {
+            const trueConc = parseFloat(document.getElementById('trueConc').value);
+            const lengthDm = 1; // 默认 1dm
+            const analyzerAngle = parseFloat(document.getElementById('analyzerAngle').value);
+
+            document.getElementById('valTrueConc').innerText = trueConc.toFixed(1) + '%';
+            document.getElementById('valAnalyzer').innerText = analyzerAngle.toFixed(2) + '°';
+
+            const specificRotation = 66.5;
+            const theoreticalRotation = specificRotation * lengthDm * (trueConc / 100);
+
+            const canvas = document.getElementById('vectorCanvas');
+            const ctx = canvas.getContext('2d');
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radius = 100;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.beginPath();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([5, 5]);
+            ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            function drawVectorLine(angleDeg, color) {
+                const rad = (angleDeg - 90) * Math.PI / 180;
+                ctx.beginPath();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                ctx.moveTo(cx + radius * Math.cos(rad), cy + radius * Math.sin(rad));
+                ctx.lineTo(cx - radius * Math.cos(rad), cy - radius * Math.sin(rad));
+                ctx.stroke();
+            }
+
+            const actualAnalyzerAngle = 90 + analyzerAngle;
+            drawVectorLine(0, '#2563eb');
+            drawVectorLine(theoreticalRotation, '#16a34a');
+            drawVectorLine(actualAnalyzerAngle, '#f59e0b');
+
+            // 手动绘制圆角矩形函数（兼容所有浏览器）
+            function drawRoundRect(ctx, x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.arcTo(x + w, y, x + w, y + r, r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.arcTo(x + w, y + h, x, y + h - r, r);
+                ctx.lineTo(x + r, y + h);
+                ctx.arcTo(x, y + h, x, y, r);
+                ctx.lineTo(x, y + r);
+                ctx.arcTo(x, y, x + r, y, r);
+                ctx.closePath();
+            }
+
+            function drawFloatingLabel(text, angleDeg) {
+                const rad = (angleDeg - 90) * Math.PI / 180;
+                const x = cx + (radius + 28) * Math.cos(rad);
+                const y = cy + (radius + 28) * Math.sin(rad);
+
+                ctx.font = '600 12px sans-serif';
+                const textWidth = ctx.measureText(text).width;
+
+                ctx.shadowColor = 'rgba(0,0,0,0.15)';
+                ctx.shadowBlur = 6;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 2;
+
+                ctx.fillStyle = '#ffffff';
+                drawRoundRect(ctx, x - textWidth / 2 - 8, y - 12, textWidth + 16, 24, 6);
+                ctx.fill();
+
+                ctx.shadowColor = 'transparent';
+                ctx.fillStyle = '#1e293b';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(text, x, y);
+            }
+
+            drawFloatingLabel(`α: ${theoreticalRotation.toFixed(1)}°`, theoreticalRotation);
+            drawFloatingLabel(`检偏轴: ${actualAnalyzerAngle.toFixed(1)}°`, actualAnalyzerAngle);
+
+            const angleDiffDeg = Math.abs(actualAnalyzerAngle - theoreticalRotation);
+            document.getElementById('angleMeter').innerText = angleDiffDeg.toFixed(2) + '°';
+
+            const matchStatus = document.getElementById('matchStatus');
+            // 放宽阈值至0.15°，适配滑块0.1°步长
+            if (Math.abs(angleDiffDeg - 90) < 0.15) {
+                matchStatus.innerHTML = `状态: <span style="color:#10b981; font-size: 18px;">极小值 (正交消光)</span>`;
+                const calcC = (Math.abs(analyzerAngle) / (specificRotation * lengthDm)) * 100;
+                document.getElementById('calcConc').value = calcC.toFixed(2);
+            } else {
+                matchStatus.innerHTML = `状态: <span style="color:#f87171; font-size: 18px;">未消光</span>`;
+                document.getElementById('calcConc').value = "";
+            }
+        }
+
+        // --- 实验三：偏振干涉与数据导出 ---
+        let myChart = null;
+        let currentSpectraData = [];
+
+        function initChart() {
+            const ctx3 = document.getElementById('interferenceChart').getContext('2d');
+            myChart = new Chart(ctx3, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: '透射率 T(λ)',
+                        data: [],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.2,
+                        pointRadius: 0,
+                        pointHoverRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        x: {
+                            title: { display: true, text: '入射光波长 λ (nm)', font: { weight: 'bold' } },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        y: {
+                            title: { display: true, text: '相对透射光强 (I / I₀)', font: { weight: 'bold' } },
+                            min: 0,
+                            max: 1.05,
+                            grid: { color: '#f1f5f9' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateExp3() {
+            const d_mm = parseFloat(document.getElementById('thickness').value);
+            const delta_n = parseFloat(document.getElementById('birefringence').value);
+            const isParallel = document.getElementById('polarizerState').value === 'parallel';
+
+            document.getElementById('valThickness').innerText = d_mm.toFixed(2);
+            document.getElementById('valBire').innerText = delta_n.toFixed(4);
+
+            const d_nm = d_mm * 1e6;
+            const wavelengths = [];
+            const intensities = [];
+            currentSpectraData = [];
+
+            for (let lambda = 400; lambda <= 800; lambda += 1) {
+                wavelengths.push(lambda);
+                const phaseDiff = (2 * Math.PI * delta_n * d_nm) / lambda;
+                const intensity = isParallel ?
+                    Math.pow(Math.cos(phaseDiff / 2), 2) :
+                    Math.pow(Math.sin(phaseDiff / 2), 2);
+
+                intensities.push(intensity);
+                currentSpectraData.push({ wavelength: lambda, intensity: intensity });
+            }
+
+            myChart.data.labels = wavelengths;
+            myChart.data.datasets[0].data = intensities;
+            myChart.data.datasets[0].borderColor = isParallel ? '#3b82f6' : '#8b5cf6';
+            myChart.data.datasets[0].backgroundColor = isParallel ? 'rgba(59, 130, 246, 0.1)' : 'rgba(139, 92, 246, 0.1)';
+            myChart.update();
+        }
+
+        function exportCSV() {
+            if (currentSpectraData.length === 0) return;
+            let csvContent = "data:text/csv;charset=utf-8,Wavelength (nm),Transmittance (I/I0)\n";
+            currentSpectraData.forEach(row => {
+                csvContent += `${row.wavelength},${row.intensity.toFixed(6)}\n`;
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download",
+                `interference_spectra_d${document.getElementById('valThickness').innerText}mm.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 初始化
+        window.onload = () => {
+            updateExp1();
+            updateExp2();
+            initChart();
+            updateExp3();
+        };
+    </script>
+</body>
+</html>
